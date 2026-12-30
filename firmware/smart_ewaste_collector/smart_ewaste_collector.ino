@@ -31,7 +31,7 @@ const char* WIFI_SSID = "YOUR_WIFI_NAME";
 const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 
 const char* API_BASE_URL =
-  "https://your-project.vercel.app";
+  "https://smart-ewaste-collector.onrender.com";
 
 const char* DEVICE_ID = "ewaste-robot-01";
 const char* DEVICE_TOKEN = "YOUR_DEVICE_TOKEN";
