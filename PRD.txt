@@ -1,0 +1,265 @@
+# Product Requirements Document (PRD)
+## SMART EWASTE COLLECTOR
+Version: 1.0  
+Platform: Responsive web application + ESP32 IoT device  
+Deployment target: Vercel
+
+## 1. Product vision
+
+Build a web application that monitors and remotely controls an ESP32-based mobile waste collection robot. The robot uses a four-wheel drive chassis, a four-servo claw arm, an ultrasonic sensor and an IR container-level sensor.
+
+The website must allow an authenticated operator to:
+- See whether the ESP32 is online or offline.
+- Monitor ultrasonic distance and container status.
+- Receive and review a notification when the waste container becomes full.
+- Drive the robot manually: forward, backward, left, right and stop.
+- Control four arm joints and view a graphical representation of arm movement.
+- Switch between automatic and manual operating modes.
+
+## 2. Project hardware
+
+- ESP32 DevKit V1
+- 4 x MG90S servo motors (base, shoulder, elbow, claw)
+- HC-SR04 ultrasonic sensor
+- IR sensor inside waste container
+- 2 x L298N motor drivers
+- 4 x DC geared motors
+- 4-wheel, 250 x 200 mm acrylic chassis
+- Acrylic 4-DOF arm and two-finger claw
+- Waste collection container
+- Battery and regulated power supplies
+
+## 3. Technology stack
+
+Frontend: HTML5, Tailwind CSS via CDN, vanilla JavaScript  
+Backend: Node.js, Express  
+Data: JSON document model; local JSON file for development; Upstash Redis for persistent Vercel deployment  
+Authentication: bcrypt password hashing + JWT bearer token  
+IoT: ESP32 Wi-Fi + HTTP REST polling and telemetry  
+Hosting: Vercel
+
+### Deployment constraint
+
+Vercel serverless functions do not provide durable writable local files. The app therefore stores JSON-shaped data in Upstash Redis in production. Local development can use `data/db.json`. This is necessary for reliable user accounts, robot commands and notification persistence after deployments or function restarts.
+
+## 4. User roles
+
+### Operator
+- Register and log in.
+- View the robot dashboard.
+- Select automatic/manual mode.
+- Send manual movement commands.
+- Control the arm.
+- View alerts and connection status.
+
+The first release has a single operator permission level. Multi-user roles and device administration are out of scope.
+
+## 5. Functional requirements
+
+### FR-01: Registration
+Fields: name, email, password.  
+Password minimum length: 8 characters.  
+Email must be unique. Passwords must be hashed before storage.
+
+### FR-02: Login
+Authenticate using email and password. Return a JWT. Dashboard API calls require a valid JWT.
+
+### FR-03: Dashboard
+Display:
+- ESP32 ONLINE/OFFLINE
+- Last communication timestamp
+- Current mode
+- Ultrasonic distance in cm
+- Container FULL / NOT FULL
+- Recent notification history
+
+The device is considered online when a valid device request has been received within the last 12 seconds.
+
+### FR-04: Manual drive
+Controls:
+- Forward
+- Backward
+- Left
+- Right
+- Emergency stop
+
+Directional controls send a command while pressed and a stop command when released. Manual driving must remain available when the bin is full.
+
+### FR-05: Robotic arm
+Four controllable joints:
+- Base
+- Shoulder
+- Elbow
+- Gripper
+
+The dashboard sends angle values and updates an SVG arm illustration. The illustration is a visualization of commanded angles, not physical sensor feedback.
+
+### FR-06: Container-full alert
+When the ESP32 reports the IR sensor as full:
+- Store a notification.
+- Change robot mode to manual.
+- Send a stop command.
+- Display a visible full-container banner.
+- Keep manual driving available.
+- Do not permit automatic mode until the sensor reports the bin is no longer full.
+
+### FR-07: Device communication
+The ESP32:
+- Polls for commands.
+- Sends distance and bin-full telemetry.
+- Authenticates using a device ID and device token.
+- Uses a unique command ID to avoid repeatedly executing the same command.
+
+### FR-08: Automatic operation
+The firmware prototype:
+- Moves forward at a fixed direction command.
+- Treats an object within the configured ultrasonic threshold as a pickup target.
+- Stops and runs a preset arm sequence.
+- Resumes movement after the sequence.
+- Stops automatic operation when the bin-full sensor is activated.
+
+This is a demonstration behavior, not reliable waste classification or autonomous navigation. It requires supervised manual validation.
+
+## 6. Non-functional requirements
+
+- Responsive layout for mobile, tablet and desktop.
+- Clear online/offline and full/not-full indicators.
+- Passwords must never be stored in plaintext.
+- API secrets must be environment variables.
+- Device routes must require a device credential.
+- Dashboard routes must require JWT authentication.
+- Invalid command types and out-of-range servo values must be rejected or clamped.
+- Vercel production data must persist outside the function filesystem.
+- No automated testing is required for this project release; the owner will perform manual testing.
+
+## 7. Data model
+
+### User
+```json
+{
+  "id": "user-id",
+  "name": "Operator",
+  "email": "operator@example.com",
+  "passwordHash": "bcrypt-hash",
+  "createdAt": "ISO-8601"
+}
+```
+
+### Robot
+```json
+{
+  "deviceId": "ewaste-robot-01",
+  "online": true,
+  "mode": "manual",
+  "distanceCm": 12.4,
+  "binFull": false,
+  "lastSeen": "ISO-8601",
+  "lastCommand": {
+    "id": "command-id",
+    "type": "stop"
+  }
+}
+```
+
+### Notification
+```json
+{
+  "id": "notification-id",
+  "type": "warning",
+  "message": "Waste container is full.",
+  "createdAt": "ISO-8601"
+}
+```
+
+## 8. API requirements
+
+### Authentication
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+
+### Web dashboard
+- `GET /api/dashboard`
+- `POST /api/commands`
+
+### ESP32 device
+- `GET /api/device/poll`
+- `POST /api/device/telemetry`
+
+Web routes require a JWT. Device routes require `x-device-id` and `x-device-token`.
+
+## 9. UI requirements
+
+### Page 1: Authentication
+- Login form
+- Registration form
+- Name, email and password fields
+- Validation and error messages
+
+### Page 2: Dashboard
+Tabs:
+1. Overview
+2. Robot Control
+3. Arm Control
+4. Notifications
+
+Overview cards:
+- ESP32 status
+- Operating mode
+- Ultrasonic distance
+- Waste container status
+
+Robot Control:
+- Directional pad
+- Stop button
+- Manual mode guard
+
+Arm Control:
+- Four joint sliders
+- Open claw / Close claw
+- Home position
+- Live SVG movement visualization
+
+Notifications:
+- Full-bin event
+- Device updates
+- Timestamps
+
+## 10. Manual acceptance checklist
+
+The owner will manually test:
+
+1. Register a new account.
+2. Log in and log out.
+3. Confirm dashboard access requires login.
+4. Connect ESP32 and verify ONLINE.
+5. Disconnect ESP32 and verify OFFLINE after heartbeat timeout.
+6. Confirm ultrasonic distance updates.
+7. Press and release each movement control.
+8. Confirm the four arm sliders send angle commands.
+9. Confirm the arm illustration follows slider changes.
+10. Trigger the IR sensor and verify full-bin notification.
+11. Verify automatic mode is disabled when the bin is full.
+12. Verify manual movement remains available when the bin is full.
+13. Empty the bin and verify the sensor clears the full state.
+14. Confirm the application works on mobile and desktop.
+15. Deploy to Vercel and verify data persists using Upstash Redis.
+
+## 11. Out of scope for version 1.0
+
+- Camera-based waste recognition.
+- GPS tracking and mapping.
+- Multi-robot fleet management.
+- User roles and administrator approval.
+- Physical arm position feedback.
+- Real-time video streaming.
+- Guaranteed autonomous obstacle avoidance.
+- Automated testing.
+
+## 12. Risks and mitigations
+
+- Wi-Fi outage: robot must stop safely when commands become stale; firmware needs a command timeout before real-world operation.
+- False object detection: ultrasonic sensor detects objects, not waste categories.
+- IR false positives: sensor placement and polarity require manual calibration.
+- Servo overload: MG90S is suitable only for a very light arm and payload.
+- Serverless persistence: use Upstash Redis in production, not local JSON file writes.
+- Network STOP latency: provide a physical power disconnect / emergency stop.

@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Monitor and remotely control the ESP32-based Smart E-Waste Collector robot.">
+  <title>Sign In | Smart E-Waste Collector</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <!-- Centralized screen-reader announcements -->
+  <div id="sr-announcer-polite" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="sr-announcer-assertive" class="visually-hidden" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Toast notification region (non-critical transient feedback) -->
+  <div id="toast-region" class="toast-container" role="region" aria-label="Status messages"></div>
+
+  <!-- ===================================================================
+       PAGE 1: AUTHENTICATION VIEW
+       =================================================================== -->
+  <div id="auth-view" class="auth-shell">
+    <main id="main-content-auth" class="auth-layout">
+      <aside class="auth-brand-panel" aria-label="Smart E-Waste Collector overview">
+        <div class="auth-brand-top">
+          <div class="auth-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="4" y="9" width="16" height="10" rx="3" />
+              <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+              <circle cx="9" cy="14" r="1.25" fill="currentColor" stroke="none" />
+              <circle cx="15" cy="14" r="1.25" fill="currentColor" stroke="none" />
+              <path d="M2 13h2M20 13h2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <p class="auth-eyebrow">ESP32 CONTROL SYSTEM</p>
+            <h1>Smart E-Waste<br>Collector</h1>
+          </div>
+        </div>
+
+        <div class="auth-robot-visual" aria-hidden="true">
+          <div class="auth-signal auth-signal-one"></div>
+          <div class="auth-signal auth-signal-two"></div>
+          <svg viewBox="0 0 420 260" role="presentation">
+            <defs>
+              <linearGradient id="robotPanel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#e9fff7" />
+                <stop offset="1" stop-color="#91d8c3" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="210" cy="228" rx="150" ry="18" fill="#062e2a" opacity=".45" />
+            <g transform="translate(58 22)">
+              <rect x="62" y="99" width="180" height="96" rx="24" fill="url(#robotPanel)" stroke="#d8f4e9" stroke-width="4" />
+              <rect x="82" y="119" width="140" height="50" rx="12" fill="#145b52" opacity=".9" />
+              <circle cx="105" cy="144" r="7" fill="#52e6b2" />
+              <circle cx="127" cy="144" r="7" fill="#d9fff2" opacity=".7" />
+              <rect x="150" y="137" width="52" height="14" rx="7" fill="#d9fff2" opacity=".55" />
+              <circle cx="94" cy="195" r="22" fill="#123f39" stroke="#65beA8" stroke-width="5" />
+              <circle cx="210" cy="195" r="22" fill="#123f39" stroke="#65beA8" stroke-width="5" />
+              <circle cx="94" cy="195" r="8" fill="#baf4df" />
+              <circle cx="210" cy="195" r="8" fill="#baf4df" />
+              <path d="M240 108h31l28 45h-34z" fill="#d9fff2" stroke="#8dd7c2" stroke-width="4" stroke-linejoin="round" />
+              <path d="M264 108V62" fill="none" stroke="#d9fff2" stroke-width="12" stroke-linecap="round" />
+              <circle cx="264" cy="58" r="20" fill="#d9fff2" />
+              <path d="M264 58l35 24m-35-24L248 86" fill="none" stroke="#75cfb6" stroke-width="8" stroke-linecap="round" />
+              <circle cx="299" cy="82" r="8" fill="#52e6b2" />
+              <circle cx="248" cy="86" r="8" fill="#52e6b2" />
+            </g>
+          </svg>
+          <div class="auth-telemetry-chip auth-chip-status"><span></span> SYSTEM ONLINE</div>
+          <div class="auth-telemetry-chip auth-chip-mode">MODE <strong>MANUAL</strong></div>
+        </div>
+
+        <div class="auth-brand-footer">
+          <div class="auth-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke-linecap="round"/></svg>
+            <span><strong>Live telemetry</strong><small>Real-time sensor data</small></span>
+          </div>
+          <div class="auth-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><strong>Secure access</strong><small>Protected operator control</small></span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="auth-card" aria-label="Operator authentication">
+        <div class="auth-card-mobile-brand">
+          <div class="auth-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="9" width="16" height="10" rx="3"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/><circle cx="9" cy="14" r="1.25" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.25" fill="currentColor" stroke="none"/></svg>
+          </div>
+          <span>Smart E-Waste Collector</span>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication options">
+          <button type="button" id="auth-tab-login" role="tab" aria-selected="true" tabindex="0">Sign in</button>
+          <button type="button" id="auth-tab-register" role="tab" aria-selected="false" tabindex="-1">Create account</button>
+        </div>
+
+        <div id="auth-error-banner" role="alert" hidden class="auth-error-banner">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+          <span id="auth-error-text"></span>
+        </div>
+
+        <div id="auth-panel-login" role="tabpanel" aria-labelledby="auth-tab-login" class="tab-panel auth-form-panel">
+          <form id="login-form" method="POST" action="/api/auth/login" novalidate aria-labelledby="login-heading">
+            <div class="auth-heading">
+              <p>Welcome back</p>
+              <h2 id="login-heading">Sign in to your workspace</h2>
+            </div>
+
+            <div class="auth-field">
+              <label for="login-email">Email address</label>
+              <div class="auth-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <input id="login-email" name="email" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required aria-describedby="login-email-error" placeholder="operator@example.com">
+              </div>
+              <p id="login-email-error" class="auth-field-error" hidden></p>
+            </div>
+
+            <div class="auth-field">
+              <div class="auth-label-row"><label for="login-password">Password</label></div>
+              <div class="auth-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" enterkeyhint="done" required aria-describedby="login-password-error" placeholder="Enter your password">
+                <button type="button" data-toggle-password="login-password" aria-pressed="false" aria-label="Show password">Show</button>
+              </div>
+              <p id="login-password-error" class="auth-field-error" hidden></p>
+            </div>
+
+            <button type="submit" id="login-submit" class="auth-submit">
+              <span>Sign in</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <div id="auth-panel-register" role="tabpanel" aria-labelledby="auth-tab-register" class="tab-panel auth-form-panel" hidden>
+          <form id="register-form" method="POST" action="/api/auth/register" novalidate aria-labelledby="register-heading">
+            <div class="auth-heading">
+              <p>Join the team</p>
+              <h2 id="register-heading">Create an operator account</h2>
+            </div>
+
+            <div class="auth-field">
+              <label for="register-name">Full name</label>
+              <div class="auth-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0" stroke-linecap="round"/></svg>
+                <input id="register-name" name="name" type="text" autocomplete="name" maxlength="80" enterkeyhint="next" required aria-describedby="register-name-error" placeholder="Your full name">
+              </div>
+              <p id="register-name-error" class="auth-field-error" hidden></p>
+            </div>
+
+            <div class="auth-field">
+              <label for="register-email">Email address</label>
+              <div class="auth-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <input id="register-email" name="email" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required aria-describedby="register-email-error" placeholder="operator@example.com">
+              </div>
+              <p id="register-email-error" class="auth-field-error" hidden></p>
+            </div>
+
+            <div class="auth-field">
+              <label for="register-password">Password</label>
+              <p id="register-password-hint" class="auth-password-hint">Use at least 8 characters.</p>
+              <div class="auth-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+                <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" enterkeyhint="done" required aria-describedby="register-password-hint register-password-error" placeholder="Create a password">
+                <button type="button" data-toggle-password="register-password" aria-pressed="false" aria-label="Show password">Show</button>
+              </div>
+              <p id="register-password-error" class="auth-field-error" hidden></p>
+            </div>
+
+            <button type="submit" id="register-submit" class="auth-submit">
+              <span>Create account</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <p class="auth-security-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Protected by secure operator authentication
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================
+       PAGE 2: DASHBOARD VIEW
+       =================================================================== -->
+  <div id="dashboard-view" hidden class="min-h-dvh flex flex-col bg-slate-50">
+    <!-- Full-Width Sticky Header Panel -->
+    <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+      <!-- Left: Menu toggle (mobile) + Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          id="sidebar-toggle-btn"
+          aria-expanded="false"
+          aria-controls="sidebar-panel"
+          aria-label="Open navigation panel"
+          class="lg:hidden min-w-[44px] min-h-[44px] -ml-1 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="9" width="16" height="10" rx="2" />
+            <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+            <circle cx="9" cy="14" r="1.25" fill="currentColor" />
+            <circle cx="15" cy="14" r="1.25" fill="currentColor" />
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+          <p class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">Smart E-Waste Collector</p>
+          <p id="header-device-id" class="text-xs text-slate-500 truncate">ewaste-robot-01</p>
+        </div>
+      </div>
+
+      <!-- Center: Live Telemetry Strip (visible on tablet/desktop) -->
+      <div class="hidden md:flex items-center gap-2 shrink-0" aria-label="Live telemetry summary">
+        <span
+          id="header-status-pill"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-slate-100 text-slate-700 border-slate-300"
+        >
+          <span id="header-status-dot" class="w-2 h-2 rounded-full bg-slate-500" aria-hidden="true"></span>
+          <span id="header-status-text">OFFLINE</span>
+        </span>
+        <span
+          id="header-mode-pill"
+          class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border bg-slate-100 text-slate-800 border-slate-300"
+        >MANUAL</span>
+        <span
+          id="header-bin-pill"
+          class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-300"
+        >NOT FULL</span>
+        <span
+          id="header-distance-pill"
+          class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border bg-white text-slate-700 border-slate-300 tabular-nums"
+        >-- cm</span>
+      </div>
+
+      <!-- Right: Quick Emergency Stop + Operator + Log out -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button
+          type="button"
+          id="header-stop-btn"
+          class="min-h-[38px] px-3 rounded-lg bg-red-700 hover:bg-red-800 active:scale-95 text-white text-xs font-bold tracking-wide inline-flex items-center gap-1.5 transition-transform"
+          aria-label="Emergency stop robot"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="5" width="14" height="14" rx="2" />
+          </svg>
+          <span>STOP</span>
+        </button>
+
+        <span id="header-user-name" class="hidden lg:inline text-sm font-medium text-slate-700 max-w-[140px] truncate"></span>
+
+        <button
+          type="button"
+          id="logout-btn"
+          class="min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-800"
+        >Log out</button>
+      </div>
+    </header>
+
+    <!-- Body Shell: Left Side Panel + Main Content -->
+    <div class="flex-1 flex min-w-0">
+      <!-- Mobile backdrop for slide-over side panel -->
+      <div
+        id="sidebar-backdrop"
+        hidden
+        class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Side Panel Navigation (sticky under header on desktop, slide-over drawer on mobile) -->
+      <aside
+        id="sidebar-panel"
+        aria-label="Dashboard side panel"
+        class="sidebar-panel fixed inset-y-0 left-0 z-50 w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-200 ease-out -translate-x-full max-lg:invisible lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:z-20 lg:translate-x-0 lg:visible"
+      >
+        <!-- Mobile drawer close header -->
+        <div class="h-16 px-4 border-b border-slate-200 flex items-center justify-between gap-2 lg:hidden shrink-0">
+          <p class="text-sm font-bold text-slate-900 truncate">Menu</p>
+          <button
+            type="button"
+            id="sidebar-close-btn"
+            aria-label="Close navigation panel"
+            class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 shrink-0"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Vertical Navigation Tablist -->
+        <nav aria-label="Dashboard sections" class="flex-1 overflow-y-auto p-3 pt-4">
+          <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Navigation</p>
+          <div
+            id="dashboard-tablist"
+            class="sidebar-tablist flex flex-col gap-1"
+            focusgroup="tablist nomemory"
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label="Dashboard sections"
+          >
+            <button type="button" id="tab-overview" role="tab" aria-selected="true" focusgroupstart class="tab-btn">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+              <span class="flex-1 text-left">Overview</span>
+            </button>
+            <button type="button" id="tab-control" role="tab" aria-selected="false" class="tab-btn">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v10M7 12h10" stroke-linecap="round" />
+              </svg>
+              <span class="flex-1 text-left">Robot Control</span>
+            </button>
+            <button type="button" id="tab-arm" role="tab" aria-selected="false" class="tab-btn">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 20h10M7 20l4-8 6-3 3-4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="11" cy="12" r="1.5" />
+                <circle cx="17" cy="9" r="1.5" />
+              </svg>
+              <span class="flex-1 text-left">Arm Control</span>
+            </button>
+            <button type="button" id="tab-notifications" role="tab" aria-selected="false" class="tab-btn">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke-linejoin="round" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round" />
+              </svg>
+              <span class="flex-1 text-left">Notifications</span>
+              <span id="notifications-badge" hidden class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-red-700 text-white tabular-nums">0</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- Sidebar Footer: Device status summary -->
+        <div class="p-4 border-t border-slate-200 bg-slate-50/80 space-y-2.5 shrink-0">
+          <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-slate-600">ESP32 Link</span>
+              <span id="sidebar-status-text" class="font-bold text-slate-700">OFFLINE</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Last seen</span>
+              <span id="sidebar-last-seen" class="font-medium text-slate-700 tabular-nums">Never</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Right Column -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <div class="border-b border-slate-200 bg-white/70 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <p id="topbar-section-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Overview</p>
+          <p class="text-xs text-slate-500 shrink-0 hidden sm:block">ESP32 Console &middot; v1.0</p>
+        </div>
+
+        <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <h1 id="dashboard-heading" class="visually-hidden" tabindex="-1">Smart E-Waste Collector Dashboard</h1>
+
+      <!-- Persistent full-container alert banner (FR-06) -->
+      <div
+        id="bin-full-banner"
+        role="alert"
+        hidden
+        class="mb-6 rounded-2xl border-2 border-red-600 bg-red-50 px-4 py-4 sm:px-5 text-red-950 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3"
+      >
+        <div class="flex items-start gap-3 flex-1">
+          <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-bold text-base">Waste Container is FULL</p>
+            <p class="text-sm text-red-900 mt-0.5">
+              Robot switched to <strong>Manual</strong> mode and issued a stop command.
+              Automatic mode is locked until the IR sensor reports the container is empty.
+              Manual driving remains available to bring the robot to a drop-off point.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="banner-drive-btn"
+          class="min-h-[44px] px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold shrink-0"
+        >Open Robot Control</button>
+      </div>
+
+      <!-- Connection fetch warning (only shown if API unreachable) -->
+      <div
+        id="api-error-banner"
+        role="alert"
+        hidden
+        class="mb-6 rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950 flex items-center gap-2.5"
+      >
+        <svg class="w-5 h-5 text-amber-700 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+        </svg>
+        <span id="api-error-text"></span>
+      </div>
+
+      <!-- =============================================================
+           TAB 1: OVERVIEW
+           ============================================================= -->
+      <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="tab-panel">
+        <div class="space-y-6">
+          <section aria-labelledby="overview-metrics-heading">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h2 id="overview-metrics-heading" class="text-lg font-bold text-slate-900">System Overview</h2>
+              <p class="text-xs text-slate-500">
+                Heartbeat timeout: <span class="font-semibold tabular-nums" id="overview-timeout-label">12s</span>
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- Card 1: ESP32 Status -->
+              <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">ESP32 Status</h3>
+                  <svg class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <p id="card-online-value" class="text-2xl font-bold tracking-tight text-slate-700">OFFLINE</p>
+                  <p id="card-last-seen" class="text-xs text-slate-600 mt-1">Waiting for first signal</p>
+                </div>
+              </article>
+
+              <!-- Card 2: Operating Mode -->
+              <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Operating Mode</h3>
+                  <svg class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36l-2.12 2.12M7.76 16.24l-2.12 2.12m0-12.72l2.12 2.12m8.48 8.48l2.12 2.12" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <p id="card-mode-value" class="text-2xl font-bold tracking-tight text-slate-900">MANUAL</p>
+                  <p id="card-mode-hint" class="text-xs text-slate-600 mt-1">Operator has drive control</p>
+                </div>
+              </article>
+
+              <!-- Card 3: Ultrasonic Distance -->
+              <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ultrasonic Distance</h3>
+                  <svg class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 12h20M6 8l-4 4 4 4M18 8l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <div>
+                  <p id="card-distance-value" class="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">-- cm</p>
+                  <div class="mt-2 h-2 rounded-full bg-slate-200 overflow-hidden" aria-hidden="true">
+                    <div id="card-distance-bar" class="h-full rounded-full bg-brand-700 transition-all duration-200" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 4: Waste Container Status -->
+              <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Waste Container</h3>
+                  <svg class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <div>
+                  <p id="card-bin-value" class="text-2xl font-bold tracking-tight text-emerald-700">NOT FULL</p>
+                  <p id="card-bin-hint" class="text-xs text-slate-600 mt-1">IR level sensor clear</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Telemetry & Last Command + Quick Mode Switch -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm" aria-labelledby="recent-alerts-heading">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <h2 id="recent-alerts-heading" class="text-base font-bold text-slate-900">Recent Notifications</h2>
+                <button
+                  type="button"
+                  id="overview-view-all-btn"
+                  class="text-sm font-semibold text-brand-700 hover:text-brand-900 underline underline-offset-2 min-h-[36px] px-1"
+                >View all</button>
+              </div>
+              <ul id="overview-notifications-list" class="divide-y divide-slate-100"></ul>
+              <p id="overview-notifications-empty" class="text-sm text-slate-500 py-6 text-center">No notifications recorded yet.</p>
+            </section>
+
+            <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-5" aria-labelledby="quick-status-heading">
+              <div>
+                <h2 id="quick-status-heading" class="text-base font-bold text-slate-900 mb-3">Quick Mode Switch</h2>
+                <div class="grid grid-cols-2 gap-2" role="group" aria-label="Operating mode selection">
+                  <button
+                    type="button"
+                    data-mode-btn="manual"
+                    class="min-h-[48px] rounded-xl border-2 font-semibold text-sm px-3 transition-colors"
+                    aria-pressed="true"
+                  >Manual</button>
+                  <button
+                    type="button"
+                    data-mode-btn="auto"
+                    class="min-h-[48px] rounded-xl border-2 font-semibold text-sm px-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-pressed="false"
+                  >Automatic</button>
+                </div>
+                <p id="overview-auto-lock-note" hidden class="mt-2.5 text-xs font-medium text-red-800 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                  Automatic mode is disabled while the waste container is full.
+                </p>
+              </div>
+
+              <div class="border-t border-slate-100 pt-4 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Device ID</span>
+                  <span id="overview-device-id" class="font-mono font-semibold text-slate-800">ewaste-robot-01</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Last command</span>
+                  <span id="overview-last-cmd" class="font-mono font-semibold text-slate-800 uppercase">stop</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Command ID</span>
+                  <span id="overview-last-cmd-id" class="font-mono text-slate-600 truncate max-w-[160px]">cmd-init</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Last poll/telemetry</span>
+                  <span id="overview-last-timestamp" class="font-mono text-slate-600">--</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================================================
+           TAB 2: ROBOT CONTROL
+           ============================================================= -->
+      <div id="panel-control" role="tabpanel" aria-labelledby="tab-control" class="tab-panel" hidden>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Upgraded Teleoperation Deck (D-Pad / Virtual Joystick + Live Chassis Preview) -->
+          <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5" aria-labelledby="drive-pad-heading">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="drive-pad-heading" class="text-lg font-bold text-slate-900">Manual Drive Control</h2>
+                <p class="text-sm text-slate-600">Hold to move &middot; release to send automatic STOP.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="control-hold-timer" class="text-xs font-mono font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full tabular-nums">0.0s</span>
+                <span id="control-drive-state" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-slate-100 text-slate-700 border border-slate-300">
+                  Idle (Stop)
+                </span>
+              </div>
+            </div>
+
+            <!-- Manual mode guard banner -->
+            <div
+              id="manual-mode-guard"
+              role="status"
+              hidden
+              aria-live="polite"
+              class="rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div>
+                <p id="manual-mode-guard-title" class="font-bold">Manual Mode Guard Active</p>
+                <p id="manual-mode-guard-message" class="text-amber-900">Directional drive controls are disabled while Automatic mode is running. Emergency Stop remains active.</p>
+              </div>
+              <button
+                type="button"
+                id="guard-switch-manual-btn"
+                class="min-h-[44px] px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-sm shrink-0"
+              >Switch to Manual</button>
+            </div>
+
+            <!-- Input Mode Toggle (D-Pad vs Virtual Joystick) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-100">
+              <div class="inline-flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200" role="group" aria-label="Drive input style">
+                <button type="button" data-drive-input="dpad" aria-pressed="true" class="drive-mode-btn">D-Pad</button>
+                <button type="button" data-drive-input="joystick" aria-pressed="false" class="drive-mode-btn">Virtual Joystick</button>
+              </div>
+              <p class="text-xs text-slate-500">
+                Throttle: <strong id="control-speed-badge" class="text-slate-800 tabular-nums">75%</strong>
+              </p>
+            </div>
+
+            <!-- Control Pad + Live 4WD Motion Visualizer -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <!-- Input Controls -->
+              <div class="flex items-center justify-center min-h-[260px]">
+                <!-- D-Pad Mode -->
+                <div id="drive-dpad-panel" class="w-full max-w-[264px]">
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div></div>
+                    <button
+                      type="button"
+                      data-drive="forward"
+                      class="drive-btn aspect-square rounded-2xl border-2 border-slate-300 bg-gradient-to-b from-white to-slate-50 hover:border-brand-600 text-slate-900 flex flex-col items-center justify-center gap-0.5 font-bold text-xs shadow-sm"
+                      aria-label="Drive forward"
+                    >
+                      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>FWD</span>
+                      <span class="keycap-hint mt-0.5" aria-hidden="true">W</span>
+                    </button>
+                    <div></div>
+
+                    <button
+                      type="button"
+                      data-drive="left"
+                      class="drive-btn aspect-square rounded-2xl border-2 border-slate-300 bg-gradient-to-b from-white to-slate-50 hover:border-brand-600 text-slate-900 flex flex-col items-center justify-center gap-0.5 font-bold text-xs shadow-sm"
+                      aria-label="Turn left"
+                    >
+                      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>LEFT</span>
+                      <span class="keycap-hint mt-0.5" aria-hidden="true">A</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      id="center-stop-btn"
+                      class="aspect-square rounded-2xl border-2 border-red-700 bg-red-600 hover:bg-red-700 active:scale-95 text-white flex flex-col items-center justify-center gap-1 font-bold text-xs tracking-wide shadow-sm transition-transform"
+                      aria-label="Stop robot immediately"
+                    >
+                      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="6" width="12" height="12" rx="2" />
+                      </svg>
+                      <span>STOP</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-drive="right"
+                      class="drive-btn aspect-square rounded-2xl border-2 border-slate-300 bg-gradient-to-b from-white to-slate-50 hover:border-brand-600 text-slate-900 flex flex-col items-center justify-center gap-0.5 font-bold text-xs shadow-sm"
+                      aria-label="Turn right"
+                    >
+                      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>RIGHT</span>
+                      <span class="keycap-hint mt-0.5" aria-hidden="true">D</span>
+                    </button>
+
+                    <div></div>
+                    <button
+                      type="button"
+                      data-drive="backward"
+                      class="drive-btn aspect-square rounded-2xl border-2 border-slate-300 bg-gradient-to-b from-white to-slate-50 hover:border-brand-600 text-slate-900 flex flex-col items-center justify-center gap-0.5 font-bold text-xs shadow-sm"
+                      aria-label="Drive backward"
+                    >
+                      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path d="M12 5v14M19 12l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>BACK</span>
+                      <span class="keycap-hint mt-0.5" aria-hidden="true">S</span>
+                    </button>
+                    <div></div>
+                  </div>
+                </div>
+
+                <!-- Virtual Joystick Mode -->
+                <div id="drive-joystick-panel" hidden class="flex flex-col items-center gap-2">
+                  <div
+                    id="joystick-pad"
+                    class="joystick-pad"
+                    role="application"
+                    aria-label="Virtual drive joystick. Drag to move robot; release to stop."
+                  >
+                    <svg class="joystick-vector" viewBox="0 0 232 232" aria-hidden="true">
+                      <!-- Cardinal labels -->
+                      <text x="116" y="20" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">FWD</text>
+                      <text x="116" y="220" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">BACK</text>
+                      <text x="24" y="120" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">L</text>
+                      <text x="208" y="120" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">R</text>
+                      <!-- Crosshair & Deadzone ring -->
+                      <line x1="116" y1="30" x2="116" y2="202" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
+                      <line x1="30" y1="116" x2="202" y2="116" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
+                      <circle cx="116" cy="116" r="24" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />
+                      <!-- Live drag tether line -->
+                      <line id="joystick-tether" x1="116" y1="116" x2="116" y2="116" stroke="#0f766e" stroke-width="4" stroke-linecap="round" stroke-opacity="0.55" />
+                    </svg>
+                    <div id="joystick-puck" class="joystick-puck flex items-center justify-center text-white" aria-hidden="true">
+                      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="12" cy="12" r="3" fill="currentColor" />
+                        <path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+                  <p class="text-xs text-slate-500">Drag pad toward any direction &middot; release snaps to STOP</p>
+                </div>
+              </div>
+
+              <!-- Live Top-Down Chassis Motion & Obstacle Radar Preview -->
+              <div class="arm-stage rounded-2xl border border-slate-200 p-3 flex flex-col items-center justify-center">
+                <svg id="drive-preview-svg" viewBox="0 0 240 220" class="w-full max-w-[260px] h-auto" role="img" aria-label="Top-down robot motion and ultrasonic radar preview">
+                  <title>Live 4WD wheel rotation and ultrasonic obstacle radar</title>
+
+                  <!-- Ultrasonic radar arcs ahead of front bumper -->
+                  <path d="M 82 54 A 56 56 0 0 1 158 54" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <path id="radar-arc-fill" d="M 96 66 A 36 36 0 0 1 144 66" fill="#0f766e" fill-opacity="0.12" stroke="#0f766e" stroke-width="2" />
+                  <text id="radar-distance-text" x="120" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">-- cm</text>
+
+                  <!-- Center motion vector arrow (updated in JS) -->
+                  <g id="drive-vector-arrow" opacity="0">
+                    <line id="drive-vector-line" x1="120" y1="126" x2="120" y2="78" stroke="#0f766e" stroke-width="5" stroke-linecap="round" />
+                    <polygon id="drive-vector-head" points="120,66 111,84 129,84" fill="#0f766e" />
+                  </g>
+
+                  <!-- 4 Wheels with live directional chevrons -->
+                  <g id="wheel-fl">
+                    <rect x="64" y="88" width="18" height="36" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                    <text id="wheel-fl-dir" x="54" y="110" text-anchor="end" font-size="12" font-weight="900" fill="#94a3b8">&bull;</text>
+                  </g>
+                  <g id="wheel-fr">
+                    <rect x="158" y="88" width="18" height="36" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                    <text id="wheel-fr-dir" x="186" y="110" text-anchor="start" font-size="12" font-weight="900" fill="#94a3b8">&bull;</text>
+                  </g>
+                  <g id="wheel-rl">
+                    <rect x="64" y="146" width="18" height="36" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                    <text id="wheel-rl-dir" x="54" y="168" text-anchor="end" font-size="12" font-weight="900" fill="#94a3b8">&bull;</text>
+                  </g>
+                  <g id="wheel-rr">
+                    <rect x="158" y="146" width="18" height="36" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                    <text id="wheel-rr-dir" x="186" y="168" text-anchor="start" font-size="12" font-weight="900" fill="#94a3b8">&bull;</text>
+                  </g>
+
+                  <!-- 4WD Acrylic Chassis Body -->
+                  <rect x="84" y="78" width="72" height="114" rx="10" fill="#334155" stroke="#1e293b" stroke-width="2" />
+                  <rect x="92" y="78" width="56" height="8" rx="3" fill="#0f766e" />
+                  <!-- Sensor eyes (HC-SR04) -->
+                  <circle cx="107" cy="82" r="2.5" fill="#ccfbf1" />
+                  <circle cx="133" cy="82" r="2.5" fill="#ccfbf1" />
+                  <!-- Waste Container -->
+                  <rect id="drive-preview-bin" x="94" y="128" width="52" height="52" rx="6" fill="#10b981" fill-opacity="0.28" stroke="#64748b" stroke-width="1.5" />
+                  <text id="drive-preview-bin-txt" x="120" y="158" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f8fafc">BIN OK</text>
+                  <!-- Turret dot -->
+                  <circle cx="120" cy="108" r="10" fill="#f8fafc" stroke="#0f766e" stroke-width="2" />
+                  <circle cx="120" cy="108" r="3.5" fill="#0f172a" />
+
+                  <text x="120" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">LIVE CHASSIS &amp; WHEEL PREVIEW</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Speed / Throttle Control Bar -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="drive-speed-slider" class="text-sm font-bold text-slate-900">Motor Speed Throttle</label>
+                <div class="flex items-center gap-1.5" role="group" aria-label="Speed presets">
+                  <button type="button" data-speed-preset="45" aria-pressed="false" class="speed-preset-btn">Slow</button>
+                  <button type="button" data-speed-preset="75" aria-pressed="true" class="speed-preset-btn">Medium</button>
+                  <button type="button" data-speed-preset="100" aria-pressed="false" class="speed-preset-btn">Fast</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="drive-speed-slider" type="range" min="30" max="100" step="5" value="75" class="servo-slider flex-1" aria-valuetext="75 percent speed">
+                <output id="drive-speed-output" for="drive-speed-slider" class="text-sm font-mono font-bold text-brand-800 tabular-nums w-12 text-right">75%</output>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>30% Precision</span>
+                <span id="drive-pwm-readout" class="font-mono">PWM: 191 / 255</span>
+                <span>100% Max</span>
+              </div>
+            </div>
+
+            <!-- Dedicated Emergency Stop Bar -->
+            <button
+              type="button"
+              id="emergency-stop-btn"
+              class="w-full min-h-[56px] rounded-2xl bg-red-700 hover:bg-red-800 active:scale-[0.99] text-white font-bold text-base tracking-wide flex items-center justify-center gap-2.5 shadow-sm transition-transform"
+            >
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+                <rect x="9" y="9" width="6" height="6" fill="currentColor" />
+              </svg>
+              <span>EMERGENCY STOP</span>
+            </button>
+            <p class="text-xs text-slate-500 text-center">
+              Always keep a physical power disconnect switch accessible during real-world testing.
+            </p>
+          </section>
+
+          <!-- Right Sidebar: Operating Mode + Drive Command Log + Safety Hints -->
+          <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5" aria-labelledby="mode-panel-heading">
+            <div>
+              <h2 id="mode-panel-heading" class="text-lg font-bold text-slate-900 mb-1">Operating Mode</h2>
+              <p class="text-sm text-slate-600 mb-4">Switch between direct operator control and supervised auto pickup demo.</p>
+
+              <div class="grid grid-cols-1 gap-2.5" role="group" aria-label="Robot operating mode">
+                <button
+                  type="button"
+                  data-mode-btn="manual"
+                  class="min-h-[52px] rounded-xl border-2 px-4 text-left flex items-center justify-between font-semibold transition-colors"
+                  aria-pressed="true"
+                >
+                  <span>Manual Mode</span>
+                  <span class="text-xs uppercase tracking-wider opacity-80">Direct</span>
+                </button>
+                <button
+                  type="button"
+                  data-mode-btn="auto"
+                  class="min-h-[52px] rounded-xl border-2 px-4 text-left flex items-center justify-between font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  aria-pressed="false"
+                >
+                  <span>Automatic Mode</span>
+                  <span class="text-xs uppercase tracking-wider opacity-80">Demo</span>
+                </button>
+              </div>
+
+              <p id="control-auto-lock-note" hidden class="mt-3 text-xs font-medium text-red-900 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
+                Locked because waste container is FULL. Empty the bin until the IR sensor clears.
+              </p>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 space-y-2 text-xs">
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500">Ultrasonic</span>
+                <span id="control-distance-readout" class="font-semibold text-slate-900 tabular-nums">-- cm</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500">Container</span>
+                <span id="control-bin-readout" class="font-semibold text-emerald-700">NOT FULL</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500">ESP32 Link</span>
+                <span id="control-link-readout" class="font-semibold text-slate-700">OFFLINE</span>
+              </div>
+            </div>
+
+            <!-- Live Drive Command History -->
+            <div class="border-t border-slate-100 pt-4 space-y-2">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Recent Drive Commands</p>
+              <ul id="drive-history-list" class="space-y-1.5 text-xs"></ul>
+              <p id="drive-history-empty" class="text-xs text-slate-400">No drive commands sent yet in this session.</p>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 text-xs text-slate-600 space-y-2">
+              <p class="font-semibold text-slate-800">Shortcuts &amp; Safety</p>
+              <ul class="list-disc pl-4 space-y-1">
+                <li>Hold <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">W</kbd><kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">A</kbd><kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">S</kbd><kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">D</kbd> or arrow keys to drive.</li>
+                <li>Press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">Esc</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">Space</kbd> for Emergency Stop.</li>
+                <li>Manual driving stays enabled when the bin is full.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- =============================================================
+           TAB 3: ARM CONTROL
+           ============================================================= -->
+      <div id="panel-arm" role="tabpanel" aria-labelledby="tab-arm" class="tab-panel" hidden>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Live SVG 4-DOF Arm Visualization -->
+          <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm" aria-labelledby="arm-viz-heading">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 id="arm-viz-heading" class="text-lg font-bold text-slate-900">4-DOF Arm Visualization</h2>
+                <p class="text-xs text-slate-600">Interactive 3D view of <strong>commanded angles</strong> (not physical sensor feedback).</p>
+              </div>
+              <span id="arm-end-effector" class="text-xs font-mono font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg tabular-nums">
+                Base 90&deg; &middot; X 0 &middot; Y 142 &middot; Z 0
+              </span>
+            </div>
+
+            <!-- Camera View Switcher (All Sides) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Arm camera views">
+                <button type="button" data-arm-view="orbit" aria-pressed="true" class="arm-view-btn">3D Orbit</button>
+                <button type="button" data-arm-view="quad" aria-pressed="false" class="arm-view-btn">All 4 Views</button>
+                <button type="button" data-arm-view="front" aria-pressed="false" class="arm-view-btn">Front</button>
+                <button type="button" data-arm-view="right" aria-pressed="false" class="arm-view-btn">Right</button>
+                <button type="button" data-arm-view="left" aria-pressed="false" class="arm-view-btn">Left</button>
+                <button type="button" data-arm-view="back" aria-pressed="false" class="arm-view-btn">Back</button>
+                <button type="button" data-arm-view="top" aria-pressed="false" class="arm-view-btn">Top</button>
+              </div>
+              <button
+                type="button"
+                id="arm-view-reset-btn"
+                class="min-h-[32px] px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700"
+              >Reset</button>
+            </div>
+
+            <div class="arm-stage rounded-xl border border-slate-200 overflow-hidden relative">
+              <svg
+                id="arm-svg"
+                viewBox="0 0 560 390"
+                class="w-full h-auto block cursor-grab active:cursor-grabbing select-none"
+                role="img"
+                aria-label="4-DOF robotic arm positioned at base 90, shoulder 90, elbow 90, gripper 45 degrees"
+              >
+                <title>Interactive 3D view of the 4-DOF Smart E-Waste Collector robotic arm</title>
+                <g id="arm-svg-scene"></g>
+              </svg>
+            </div>
+            <p id="arm-view-hint" class="text-[11px] text-slate-500 mt-2">
+              Drag on the viewport to rotate 360&deg; around all sides, or choose <strong>All 4 Views</strong> to see Front, Right, Back, and Top together.
+            </p>
+          </section>
+
+          <!-- 4 Joint Sliders + Presets -->
+          <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-6" aria-labelledby="arm-sliders-heading">
+            <div class="space-y-5">
+              <div>
+                <h2 id="arm-sliders-heading" class="text-lg font-bold text-slate-900">Joint Controls</h2>
+                <p class="text-sm text-slate-600">Adjust each MG90S servo angle (0&deg;&ndash;180&deg;).</p>
+              </div>
+
+              <!-- Base Slider -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="slider-base" class="text-sm font-semibold text-slate-800">Base Rotation</label>
+                  <output id="val-base" for="slider-base" class="text-sm font-bold font-mono text-brand-800 tabular-nums">90&deg;</output>
+                </div>
+                <input id="slider-base" name="base" type="range" min="0" max="180" step="1" value="90" class="servo-slider" aria-valuetext="90 degrees">
+                <div class="flex justify-between text-[11px] text-slate-500 -mt-1.5">
+                  <span>0&deg; Left</span>
+                  <span>90&deg; Center</span>
+                  <span>180&deg; Right</span>
+                </div>
+              </div>
+
+              <!-- Shoulder Slider -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="slider-shoulder" class="text-sm font-semibold text-slate-800">Shoulder</label>
+                  <output id="val-shoulder" for="slider-shoulder" class="text-sm font-bold font-mono text-brand-800 tabular-nums">90&deg;</output>
+                </div>
+                <input id="slider-shoulder" name="shoulder" type="range" min="0" max="180" step="1" value="90" class="servo-slider" aria-valuetext="90 degrees">
+                <div class="flex justify-between text-[11px] text-slate-500 -mt-1.5">
+                  <span>0&deg; Back</span>
+                  <span>90&deg; Upright</span>
+                  <span>180&deg; Forward</span>
+                </div>
+              </div>
+
+              <!-- Elbow Slider -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="slider-elbow" class="text-sm font-semibold text-slate-800">Elbow</label>
+                  <output id="val-elbow" for="slider-elbow" class="text-sm font-bold font-mono text-brand-800 tabular-nums">90&deg;</output>
+                </div>
+                <input id="slider-elbow" name="elbow" type="range" min="0" max="180" step="1" value="90" class="servo-slider" aria-valuetext="90 degrees">
+                <div class="flex justify-between text-[11px] text-slate-500 -mt-1.5">
+                  <span>0&deg; Fold Back</span>
+                  <span>90&deg; Straight</span>
+                  <span>180&deg; Reach Down</span>
+                </div>
+              </div>
+
+              <!-- Gripper Slider -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="slider-gripper" class="text-sm font-semibold text-slate-800">Gripper / Claw</label>
+                  <output id="val-gripper" for="slider-gripper" class="text-sm font-bold font-mono text-brand-800 tabular-nums">45&deg;</output>
+                </div>
+                <input id="slider-gripper" name="gripper" type="range" min="0" max="180" step="1" value="45" class="servo-slider" aria-valuetext="45 degrees">
+                <div class="flex justify-between text-[11px] text-slate-500 -mt-1.5">
+                  <span>0&deg; Closed</span>
+                  <span>180&deg; Wide Open</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preset Action Buttons -->
+            <div class="border-t border-slate-100 pt-5 space-y-2.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Quick Presets</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  id="arm-open-claw-btn"
+                  class="min-h-[48px] rounded-xl border-2 border-brand-700 bg-brand-50 hover:bg-brand-100 text-brand-900 font-semibold text-sm px-3"
+                >Open Claw</button>
+                <button
+                  type="button"
+                  id="arm-close-claw-btn"
+                  class="min-h-[48px] rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-100 text-slate-900 font-semibold text-sm px-3"
+                >Close Claw</button>
+              </div>
+              <button
+                type="button"
+                id="arm-home-btn"
+                class="w-full min-h-[48px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-4"
+              >Home Position (90 / 90 / 90 / 45)</button>
+              <p class="text-xs text-slate-500">
+                MG90S micro-servos support light payloads only. Avoid forcing joints against physical stops.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- =============================================================
+           TAB 4: NOTIFICATIONS
+           ============================================================= -->
+      <div id="panel-notifications" role="tabpanel" aria-labelledby="tab-notifications" class="tab-panel" hidden>
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" aria-labelledby="notifications-heading">
+          <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="notifications-heading" class="text-lg font-bold text-slate-900">Notifications &amp; Event Log</h2>
+              <p class="text-sm text-slate-600">Container-full alerts, device connections, and mode updates.</p>
+            </div>
+
+            <fieldset class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <legend class="visually-hidden">Filter notifications</legend>
+              <label class="cursor-pointer">
+                <input type="radio" name="notif-filter" value="all" checked class="visually-hidden peer">
+                <span class="inline-flex items-center min-h-[36px] px-3 rounded-lg text-xs font-semibold text-slate-700 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700">All</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="notif-filter" value="warning" class="visually-hidden peer">
+                <span class="inline-flex items-center min-h-[36px] px-3 rounded-lg text-xs font-semibold text-slate-700 peer-checked:bg-white peer-checked:text-red-800 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700">Warnings</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="notif-filter" value="info" class="visually-hidden peer">
+                <span class="inline-flex items-center min-h-[36px] px-3 rounded-lg text-xs font-semibold text-slate-700 peer-checked:bg-white peer-checked:text-brand-800 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700">Updates</span>
+              </label>
+            </fieldset>
+          </div>
+
+          <ul id="notifications-list" class="divide-y divide-slate-100"></ul>
+          <p id="notifications-empty" class="text-sm text-slate-500 py-12 text-center px-4">
+            No matching notifications yet. Events appear automatically when the ESP32 connects, changes mode, or triggers the container-full sensor.
+          </p>
+        </section>
+      </div>
+    </main>
+
+      <footer class="border-t border-slate-200 bg-white mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+          <span>Smart E-Waste Collector &middot; v1.0</span>
+          <span id="footer-sync-status">Live polling every 2.5s</span>
+        </div>
+      </footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
