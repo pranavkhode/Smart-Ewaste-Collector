@@ -44,16 +44,19 @@ Responsive web monitoring and remote control platform for an ESP32-based four-wh
 
 ## Deploying to Vercel with Upstash Redis
 
-1. Push this repository to GitHub (or deploy directly with the Vercel CLI).
-2. Create an Upstash Redis database (or attach **Upstash Redis** from the Vercel Marketplace).
-3. In Vercel **Project Settings → Environment Variables**, set:
+1. Push this repository to GitHub and import it at [vercel.com/new](https://vercel.com/new). Keep the project root set to the repository root; Vercel detects `api/index.js` as the serverless API and serves `public/` as static assets.
+2. Create an Upstash Redis database, or add **Upstash Redis** from the Vercel Marketplace. Vercel's filesystem is not persistent, so do not use `data/db.json` for production data.
+3. In Vercel **Project Settings → Environment Variables**, add these values for the Production environment (and Preview if you use preview deployments):
    - `JWT_SECRET` — long random string (32+ characters)
    - `DEVICE_ID` — e.g. `ewaste-robot-01`
    - `DEVICE_TOKEN` — long random token shared with the ESP32 sketch
    - `ONLINE_TIMEOUT_MS` — `12000` (optional default)
    - `UPSTASH_REDIS_REST_URL` — from Upstash console (or `KV_REST_API_URL`)
    - `UPSTASH_REDIS_REST_TOKEN` — from Upstash console (or `KV_REST_API_TOKEN`)
-4. Deploy. `api/index.js` serves all `/api/*` routes and `public/` serves the frontend. All user accounts, robot state, command queue, and notifications persist in Upstash Redis.
+4. Deploy from the Vercel dashboard (or run `npx vercel --prod` after installing/logging in to the Vercel CLI). After deployment, open `https://<your-project>.vercel.app/api/health`; confirm the response has `"ok": true` and `"storage": "upstash-redis"`.
+5. Before uploading the firmware, set `API_BASE_URL` in `firmware/smart_ewaste_collector/smart_ewaste_collector.ino` to your deployed Vercel origin, with no trailing slash, and set its device ID/token to match the Vercel environment variables.
+
+`api/index.js` serves all `/api/*` routes and `public/` serves the frontend. User accounts, robot state, the command queue, and notifications persist in Upstash Redis.
 
 ## API Overview
 
